@@ -10,7 +10,7 @@ import requests
 
 from dashboard.theme import apply_theme
 
-API_URL = os.environ.get("POKEANALYTICS_API_URL", "http://127.0.0.1:8001").rstrip("/")
+API_URL = os.environ.get("POKEANALYTICS_API_URL", "http://127.0.0.1:8000").rstrip("/")
 
 st.set_page_config(
     page_title="PokéAnalytics",
@@ -32,6 +32,7 @@ def fetch_api(endpoint: str) -> Any:
 
 # Load live data
 try:
+    health = fetch_api("health")
     analytics = fetch_api("analytics")
     cards = fetch_api("cards?limit=200")
     battles = fetch_api("battles?limit=100")
@@ -122,12 +123,19 @@ with st.sidebar:
     st.divider()
 
     st.markdown("### System Status")
-    st.success("API Connected")
-    st.success("Firebase Connected")
+    if health.get("status") == "healthy":
+        st.success("API Connected")
+    else:
+        st.warning("API Unhealthy")
+
+    if health.get("firebase") == "connected":
+        st.success("Firebase Connected")
+    else:
+        st.warning("Firebase Disconnected")
 
     st.divider()
 
-    st.caption("Powered by Rust · Python · FastAPI · Firebase")
+    st.caption("Powered by Rust · Python · Axum · Firebase")
 
 
 # Page 1: Overview
@@ -438,6 +446,6 @@ st.divider()
 
 st.caption(
     "PokéAnalytics | Rust Processing | Python Analytics | "
-    "FastAPI Backend | Firebase Firestore"
+    "Axum Backend | Firebase Firestore"
 )
 
