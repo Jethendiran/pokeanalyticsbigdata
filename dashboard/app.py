@@ -1,13 +1,16 @@
+import json
+import os
+from pathlib import Path
+from typing import Any
+
 import streamlit as st
 import pandas as pd
 import plotly.express as px
 import requests
-import json
-from pathlib import Path
 
 from dashboard.theme import apply_theme
 
-API_URL = "http://127.0.0.1:8001"
+API_URL = os.environ.get("POKEANALYTICS_API_URL", "http://127.0.0.1:8001").rstrip("/")
 
 st.set_page_config(
     page_title="PokéAnalytics",
@@ -18,7 +21,7 @@ st.set_page_config(
 apply_theme()
 
 @st.cache_data(ttl=30)
-def fetch_api(endpoint):
+def fetch_api(endpoint: str) -> Any:
     session = requests.Session()
     session.trust_env = False
     url = f"{API_URL}/{endpoint.lstrip('/')}"
@@ -49,13 +52,53 @@ battle_df = pd.DataFrame(battles)
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 CATALOG_PATH = PROJECT_ROOT / "data" / "processed" / "card_catalog.json"
 
-with CATALOG_PATH.open("r", encoding="utf-8") as file:
-    local_catalog = json.load(file)
 
-catalog_df = pd.DataFrame(local_catalog)[["id", "category", "artwork"]]
-card_df["id"] = card_df["id"].astype(str)
-catalog_df["id"] = catalog_df["id"].astype(str)
-card_df = card_df.merge(catalog_df, on="id", how="left")
+@st.cache_data
+def load_local_catalog() -> pd.DataFrame:
+    with CATALOG_PATH.open("r", encoding="utf-8") as file:
+        local_catalog = json.load(file)
+    return pd.DataFrame(local_catalog)[["id", "name", "category", "artwork"]]
+
+
+catalog_df = load_local_catalog()
+catalog_join_key = (
+    "id" if "id" in card_df.columns else "name" if "name" in card_df.columns else None
+)
+
+if catalog_join_key is not None:
+    catalog_columns = [catalog_join_key] + [
+        column
+        for column in ("name", "category", "artwork")
+        if column != catalog_join_key
+    ]
+    catalog_metadata = catalog_df[catalog_columns].copy()
+    card_df["_catalog_key"] = card_df[catalog_join_key].astype("string").str.strip()
+    catalog_metadata["_catalog_key"] = (
+        catalog_metadata[catalog_join_key].astype("string").str.strip()
+    )
+    if catalog_join_key == "name":
+        card_df["_catalog_key"] = card_df["_catalog_key"].str.casefold()
+        catalog_metadata["_catalog_key"] = (
+            catalog_metadata["_catalog_key"].str.casefold()
+        )
+    card_df = card_df.merge(
+        catalog_metadata.drop(columns=catalog_join_key),
+        on="_catalog_key",
+        how="left",
+        suffixes=("", "_catalog"),
+    )
+    card_df = card_df.drop(columns="_catalog_key")
+
+for column in ("name", "category", "artwork"):
+    catalog_column = f"{column}_catalog"
+    if catalog_column in card_df.columns:
+        if column in card_df.columns:
+            card_df[column] = card_df[column].combine_first(card_df[catalog_column])
+        else:
+            card_df[column] = card_df[catalog_column]
+        card_df = card_df.drop(columns=catalog_column)
+    elif column not in card_df.columns:
+        card_df[column] = pd.NA
 
 
 # Sidebar navigation
@@ -186,8 +229,8 @@ if page == "Overview":
 # Page 2: Card Explorer
 elif page == "Card Explorer":
 
-    st.title("?? Pok?mon TCG Card Explorer")
-    st.caption("Explore your card collection with real TCG artwork")
+    st.title("Pokemon TCG Card Explorer")
+    st.caption("Explore the available card collection with real TCG artwork (and stats)")
 
     col1, col2 = st.columns(2)
     col1.metric("Total Card Records", len(card_df))

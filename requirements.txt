@@ -1,0 +1,8 @@
+fastapi
+firebase-admin
+kagglehub
+pandas
+plotly
+requests
+streamlit
+uvicorn[standard]

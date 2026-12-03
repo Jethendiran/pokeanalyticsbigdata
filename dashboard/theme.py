@@ -4,6 +4,7 @@ import streamlit as st
 
 ASSETS = Path(__file__).parent / "assets" / "characters"
 
+@st.cache_data(show_spinner=False)
 def encode_image(filename):
     path = ASSETS / filename
     if not path.exists():
