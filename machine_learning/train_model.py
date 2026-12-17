@@ -16,6 +16,7 @@ Outputs: data/analytics/model_metrics.json, predictions.json,
 """
 from __future__ import annotations
 
+import time
 from collections import Counter
 from pathlib import Path
 
@@ -187,6 +188,20 @@ def top_features(est, feature_names, n=15) -> pd.DataFrame:
     return df.nlargest(n, "abs").drop(columns="abs")
 
 
+def sample_decks(m: pd.DataFrame, names: dict[int, str], top: int = 20) -> list[dict]:
+    """Most-played exact decklist for each of the `top` most common archetypes."""
+    decks = pd.DataFrame({"deck": pd.concat([m.deck_0, m.deck_1], ignore_index=True)})
+    decks["key"] = decks.deck.map(lambda d: tuple(sorted(d)))
+    decks["archetype"] = decks.deck.map(lambda d: deck_archetype(d, names))
+    decks["type"] = decks.deck.map(deck_energy_type)
+    out = []
+    for arch, g in decks.groupby("archetype"):
+        key = g.key.value_counts().index[0]
+        out.append({"archetype": arch, "type": g.type.iloc[0], "games": len(g),
+                    "deck": list(key)})
+    return sorted(out, key=lambda r: -r["games"])[:top]
+
+
 def run(matches: pd.DataFrame | None = None) -> dict:
     names = load_card_names()
     m = matches if matches is not None else load_matches()
@@ -212,8 +227,11 @@ def run(matches: pd.DataFrame | None = None) -> dict:
     # Hold-out evaluation for every model, keep the best one
     y_test = (test.winner == 0).astype(int).to_numpy()
     holdout, probas, fitted = {}, {}, {}
+    timing = {}
     for name, model in models().items():
+        t0 = time.perf_counter()
         est, fb, p = fit_predict(model, names, train, test)
+        timing[name] = {"fit_predict_s": round(time.perf_counter() - t0, 3)}
         holdout[name] = scores(y_test, p)
         probas[name], fitted[name] = p, (est, fb)
     holdout.update({f"baseline_{k}": v for k, v in baselines(train, test).items()})
@@ -221,6 +239,8 @@ def run(matches: pd.DataFrame | None = None) -> dict:
     est, fb = fitted[best]
     MODEL_DIR.mkdir(parents=True, exist_ok=True)
     joblib.dump({"model": est, "features": fb}, MODEL_DIR / "winner_model.joblib")
+    timing["model_file_mb"] = round((MODEL_DIR / "winner_model.joblib").stat().st_size / 1e6, 2)
+    save_json(sample_decks(m, names), "sample_decks.json")
 
     feats = top_features(est, fb.feature_names)
     metrics = {
@@ -229,6 +249,7 @@ def run(matches: pd.DataFrame | None = None) -> dict:
         "cv": cv_summary.reset_index().to_dict(orient="records"),
         "holdout": holdout,
         "top_features": feats.to_dict(orient="records"),
+        "timing": timing,
     }
     save_json(metrics, "model_metrics.json")
     preds = test[["episode_id", "player_0", "player_1", "winner"]].copy()

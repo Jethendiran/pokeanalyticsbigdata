@@ -1,0 +1,707 @@
+{
+  "machine": {
+    "cpu": "Intel(R) Core(TM) i5-9300H CPU @ 2.40GHz",
+    "logical_cores": 8,
+    "physical_cores": 4,
+    "ram_gb": 11.9,
+    "os": "Windows-10-10.0.26200-SP0",
+    "python": "3.11.9",
+    "date": "2026-12-17T00:41:21+00:00"
+  },
+  "ingestion": {
+    "files": 300,
+    "sample_gb": 1.383,
+    "scaling": [
+      {
+        "workers": 1,
+        "seconds": 26.94,
+        "episodes_per_s": 11.1,
+        "mb_per_s": 51.3,
+        "speedup": 1.0,
+        "efficiency": 1.0
+      },
+      {
+        "workers": 2,
+        "seconds": 18.26,
+        "episodes_per_s": 16.4,
+        "mb_per_s": 75.7,
+        "speedup": 1.48,
+        "efficiency": 0.74
+      },
+      {
+        "workers": 4,
+        "seconds": 12.36,
+        "episodes_per_s": 24.3,
+        "mb_per_s": 111.9,
+        "speedup": 2.18,
+        "efficiency": 0.55
+      },
+      {
+        "workers": 8,
+        "seconds": 12.31,
+        "episodes_per_s": 24.4,
+        "mb_per_s": 112.3,
+        "speedup": 2.19,
+        "efficiency": 0.27
+      }
+    ],
+    "full_run": {
+      "files": 4825,
+      "parsed": 4825,
+      "failed": 0,
+      "workers": 8,
+      "seconds": 187.78,
+      "raw_gb": 21.471,
+      "episodes_per_s": 25.7,
+      "mb_per_s": 114.3,
+      "parquet_mb": 0.13
+    }
+  },
+  "pipeline": {
+    "matches": 4815,
+    "player_rows": 9630,
+    "stages_s": {
+      "load_parquet": 0.31,
+      "player_long_table": 0.19,
+      "win_rate": 1.64,
+      "deck_analysis_kmeans": 5.96,
+      "matchups": 0.47,
+      "ml_train_cv_holdout": 34.67
+    },
+    "total_s": 43.24
+  },
+  "http_local_before_njobs_fix": {
+    "api_url": null,
+    "ml_url": "http://127.0.0.1:8090",
+    "dashboard_url": null,
+    "cold_start": [
+      {
+        "url": "http://127.0.0.1:8090/health",
+        "status": 200,
+        "ms": 13.1
+      }
+    ],
+    "runs": [
+      {
+        "url": "http://127.0.0.1:8090/health",
+        "method": "GET",
+        "concurrency": 1,
+        "requests": 300,
+        "ok": 300,
+        "error_rate": 0.0,
+        "status_codes": {
+          "200": 300
+        },
+        "wall_s": 0.442,
+        "rps": 678.5,
+        "mean_ms": 1.47,
+        "p50_ms": 1.4,
+        "p90_ms": 1.71,
+        "p95_ms": 1.79,
+        "p99_ms": 2.1,
+        "max_ms": 4.83,
+        "bytes_per_response": 40.0,
+        "service": "ml (Python)",
+        "endpoint": "GET /health"
+      },
+      {
+        "url": "http://127.0.0.1:8090/health",
+        "method": "GET",
+        "concurrency": 10,
+        "requests": 300,
+        "ok": 300,
+        "error_rate": 0.0,
+        "status_codes": {
+          "200": 300
+        },
+        "wall_s": 0.614,
+        "rps": 488.6,
+        "mean_ms": 20.26,
+        "p50_ms": 8.16,
+        "p90_ms": 9.35,
+        "p95_ms": 21.44,
+        "p99_ms": 457.0,
+        "max_ms": 592.86,
+        "bytes_per_response": 40.0,
+        "service": "ml (Python)",
+        "endpoint": "GET /health"
+      },
+      {
+        "url": "http://127.0.0.1:8090/health",
+        "method": "GET",
+        "concurrency": 50,
+        "requests": 300,
+        "ok": 300,
+        "error_rate": 0.0,
+        "status_codes": {
+          "200": 300
+        },
+        "wall_s": 0.63,
+        "rps": 476.0,
+        "mean_ms": 97.43,
+        "p50_ms": 72.59,
+        "p90_ms": 206.85,
+        "p95_ms": 250.99,
+        "p99_ms": 399.4,
+        "max_ms": 416.16,
+        "bytes_per_response": 40.0,
+        "service": "ml (Python)",
+        "endpoint": "GET /health"
+      },
+      {
+        "url": "http://127.0.0.1:8090/predict",
+        "method": "POST",
+        "concurrency": 1,
+        "requests": 300,
+        "ok": 300,
+        "error_rate": 0.0,
+        "status_codes": {
+          "200": 300
+        },
+        "wall_s": 12.546,
+        "rps": 23.9,
+        "mean_ms": 41.82,
+        "p50_ms": 39.87,
+        "p90_ms": 51.15,
+        "p95_ms": 52.97,
+        "p99_ms": 58.53,
+        "max_ms": 69.76,
+        "bytes_per_response": 70.0,
+        "service": "ml (Python)",
+        "endpoint": "POST /predict"
+      },
+      {
+        "url": "http://127.0.0.1:8090/predict",
+        "method": "POST",
+        "concurrency": 10,
+        "requests": 300,
+        "ok": 300,
+        "error_rate": 0.0,
+        "status_codes": {
+          "200": 300
+        },
+        "wall_s": 11.525,
+        "rps": 26.0,
+        "mean_ms": 381.63,
+        "p50_ms": 383.31,
+        "p90_ms": 431.23,
+        "p95_ms": 441.96,
+        "p99_ms": 487.97,
+        "max_ms": 512.5,
+        "bytes_per_response": 70.0,
+        "service": "ml (Python)",
+        "endpoint": "POST /predict"
+      },
+      {
+        "url": "http://127.0.0.1:8090/predict",
+        "method": "POST",
+        "concurrency": 50,
+        "requests": 300,
+        "ok": 300,
+        "error_rate": 0.0,
+        "status_codes": {
+          "200": 300
+        },
+        "wall_s": 11.872,
+        "rps": 25.3,
+        "mean_ms": 1915.11,
+        "p50_ms": 1937.34,
+        "p90_ms": 2326.94,
+        "p95_ms": 2774.2,
+        "p99_ms": 4736.15,
+        "max_ms": 5399.36,
+        "bytes_per_response": 70.0,
+        "service": "ml (Python)",
+        "endpoint": "POST /predict"
+      },
+      {
+        "url": "http://127.0.0.1:8090/predict/batch",
+        "method": "POST",
+        "concurrency": 1,
+        "requests": 75,
+        "ok": 75,
+        "error_rate": 0.0,
+        "status_codes": {
+          "200": 75
+        },
+        "wall_s": 4.706,
+        "rps": 15.9,
+        "mean_ms": 62.75,
+        "p50_ms": 61.06,
+        "p90_ms": 66.35,
+        "p95_ms": 67.59,
+        "p99_ms": 86.76,
+        "max_ms": 99.03,
+        "bytes_per_response": 7087.0,
+        "service": "ml (Python)",
+        "endpoint": "POST /predict/batch (100)"
+      },
+      {
+        "url": "http://127.0.0.1:8090/predict/batch",
+        "method": "POST",
+        "concurrency": 10,
+        "requests": 75,
+        "ok": 75,
+        "error_rate": 0.0,
+        "status_codes": {
+          "200": 75
+        },
+        "wall_s": 4.672,
+        "rps": 16.1,
+        "mean_ms": 608.37,
+        "p50_ms": 614.39,
+        "p90_ms": 707.38,
+        "p95_ms": 726.98,
+        "p99_ms": 752.31,
+        "max_ms": 764.13,
+        "bytes_per_response": 7087.0,
+        "service": "ml (Python)",
+        "endpoint": "POST /predict/batch (100)"
+      },
+      {
+        "url": "http://127.0.0.1:8090/predict/batch",
+        "method": "POST",
+        "concurrency": 50,
+        "requests": 100,
+        "ok": 100,
+        "error_rate": 0.0,
+        "status_codes": {
+          "200": 100
+        },
+        "wall_s": 6.586,
+        "rps": 15.2,
+        "mean_ms": 2922.71,
+        "p50_ms": 2534.62,
+        "p90_ms": 5315.35,
+        "p95_ms": 5995.86,
+        "p99_ms": 6525.38,
+        "max_ms": 6529.64,
+        "bytes_per_response": 7087.0,
+        "service": "ml (Python)",
+        "endpoint": "POST /predict/batch (100)"
+      }
+    ]
+  },
+  "ml_before_njobs_fix": {
+    "best_model": "random_forest",
+    "n_train": 3848,
+    "n_test": 963,
+    "cv": [
+      {
+        "model": "gradient_boosting",
+        "accuracy_mean": 0.5935601979295088,
+        "accuracy_std": 0.014818882279675337,
+        "f1_mean": 0.6389143622217872,
+        "f1_std": 0.017434918959964206,
+        "roc_auc_mean": 0.618472687145979,
+        "roc_auc_std": 0.01407720015993027,
+        "log_loss_mean": 0.6907812733238512,
+        "log_loss_std": 0.014621126244843399
+      },
+      {
+        "model": "logistic_regression",
+        "accuracy_mean": 0.5971952105112053,
+        "accuracy_std": 0.016462455173509576,
+        "f1_mean": 0.6825863867357558,
+        "f1_std": 0.016030030252985192,
+        "roc_auc_mean": 0.6087057140186642,
+        "roc_auc_std": 0.022702378704083006,
+        "log_loss_mean": 0.6755741113938765,
+        "log_loss_std": 0.0135295189661029
+      },
+      {
+        "model": "random_forest",
+        "accuracy_mean": 0.6171996014388732,
+        "accuracy_std": 0.014176647949676078,
+        "f1_mean": 0.6628298460665796,
+        "f1_std": 0.012000755284968957,
+        "roc_auc_mean": 0.6536564970419361,
+        "roc_auc_std": 0.028601978451080996,
+        "log_loss_mean": 0.6570801459502675,
+        "log_loss_std": 0.018634828141943546
+      }
+    ],
+    "holdout": {
+      "logistic_regression": {
+        "accuracy": 0.6261682242990654,
+        "f1": 0.7068403908794788,
+        "roc_auc": 0.6409710763643348,
+        "log_loss": 0.6744840639610352
+      },
+      "random_forest": {
+        "accuracy": 0.6407061266874351,
+        "f1": 0.6819852941176471,
+        "roc_auc": 0.6751678408981779,
+        "log_loss": 0.646460926584057
+      },
+      "gradient_boosting": {
+        "accuracy": 0.6209761163032191,
+        "f1": 0.663594470046083,
+        "roc_auc": 0.6433697388753568,
+        "log_loss": 0.6702684382626407
+      },
+      "baseline_majority": {
+        "accuracy": 0.5545171339563862,
+        "roc_auc": 0.5
+      },
+      "baseline_first_player": {
+        "accuracy": 0.5545171339563862,
+        "f1": 0.7134268537074149,
+        "roc_auc": 0.5,
+        "log_loss": 0.6872027341409992
+      }
+    },
+    "timing": {
+      "logistic_regression": {
+        "fit_predict_s": 0.897
+      },
+      "random_forest": {
+        "fit_predict_s": 1.622
+      },
+      "gradient_boosting": {
+        "fit_predict_s": 3.833
+      },
+      "model_file_mb": 19.0
+    },
+    "model_load_s": 0.111,
+    "single_prediction_ms": {
+      "p50": 37.24,
+      "p95": 48.3,
+      "p99": 55.17
+    },
+    "batch": [
+      {
+        "batch": 10,
+        "ms": 36.9,
+        "predictions_per_s": 271
+      },
+      {
+        "batch": 100,
+        "ms": 53.1,
+        "predictions_per_s": 1884
+      },
+      {
+        "batch": 1000,
+        "ms": 111.8,
+        "predictions_per_s": 8942
+      }
+    ]
+  },
+  "ml": {
+    "best_model": "random_forest",
+    "n_train": 3848,
+    "n_test": 963,
+    "cv": [
+      {
+        "model": "gradient_boosting",
+        "accuracy_mean": 0.5935601979295088,
+        "accuracy_std": 0.014818882279675337,
+        "f1_mean": 0.6389143622217872,
+        "f1_std": 0.017434918959964206,
+        "roc_auc_mean": 0.618472687145979,
+        "roc_auc_std": 0.01407720015993027,
+        "log_loss_mean": 0.6907812733238512,
+        "log_loss_std": 0.014621126244843399
+      },
+      {
+        "model": "logistic_regression",
+        "accuracy_mean": 0.5971952105112053,
+        "accuracy_std": 0.016462455173509576,
+        "f1_mean": 0.6825863867357558,
+        "f1_std": 0.016030030252985192,
+        "roc_auc_mean": 0.6087057140186642,
+        "roc_auc_std": 0.022702378704083006,
+        "log_loss_mean": 0.6755741113938765,
+        "log_loss_std": 0.0135295189661029
+      },
+      {
+        "model": "random_forest",
+        "accuracy_mean": 0.6171996014388732,
+        "accuracy_std": 0.014176647949676078,
+        "f1_mean": 0.6628298460665796,
+        "f1_std": 0.012000755284968957,
+        "roc_auc_mean": 0.6536564970419361,
+        "roc_auc_std": 0.028601978451080996,
+        "log_loss_mean": 0.6570801459502675,
+        "log_loss_std": 0.018634828141943546
+      }
+    ],
+    "holdout": {
+      "logistic_regression": {
+        "accuracy": 0.6261682242990654,
+        "f1": 0.7068403908794788,
+        "roc_auc": 0.6409710763643348,
+        "log_loss": 0.6744840639610352
+      },
+      "random_forest": {
+        "accuracy": 0.6407061266874351,
+        "f1": 0.6819852941176471,
+        "roc_auc": 0.6751678408981779,
+        "log_loss": 0.646460926584057
+      },
+      "gradient_boosting": {
+        "accuracy": 0.6209761163032191,
+        "f1": 0.663594470046083,
+        "roc_auc": 0.6433697388753568,
+        "log_loss": 0.6702684382626407
+      },
+      "baseline_majority": {
+        "accuracy": 0.5545171339563862,
+        "roc_auc": 0.5
+      },
+      "baseline_first_player": {
+        "accuracy": 0.5545171339563862,
+        "f1": 0.7134268537074149,
+        "roc_auc": 0.5,
+        "log_loss": 0.6872027341409992
+      }
+    },
+    "timing": {
+      "logistic_regression": {
+        "fit_predict_s": 0.897
+      },
+      "random_forest": {
+        "fit_predict_s": 1.622
+      },
+      "gradient_boosting": {
+        "fit_predict_s": 3.833
+      },
+      "model_file_mb": 19.0
+    },
+    "model_load_s": 0.102,
+    "single_prediction_ms": {
+      "p50": 9.68,
+      "p95": 13.49,
+      "p99": 16.45
+    },
+    "batch": [
+      {
+        "batch": 10,
+        "ms": 10.7,
+        "predictions_per_s": 932
+      },
+      {
+        "batch": 100,
+        "ms": 18.6,
+        "predictions_per_s": 5391
+      },
+      {
+        "batch": 1000,
+        "ms": 88.6,
+        "predictions_per_s": 11289
+      }
+    ]
+  },
+  "http_local": {
+    "api_url": null,
+    "ml_url": "http://127.0.0.1:8090",
+    "dashboard_url": null,
+    "cold_start": [
+      {
+        "url": "http://127.0.0.1:8090/health",
+        "status": 200,
+        "ms": 10.5
+      }
+    ],
+    "runs": [
+      {
+        "url": "http://127.0.0.1:8090/health",
+        "method": "GET",
+        "concurrency": 1,
+        "requests": 300,
+        "ok": 300,
+        "error_rate": 0.0,
+        "status_codes": {
+          "200": 300
+        },
+        "wall_s": 0.417,
+        "rps": 720.0,
+        "mean_ms": 1.39,
+        "p50_ms": 1.35,
+        "p90_ms": 1.47,
+        "p95_ms": 1.53,
+        "p99_ms": 2.05,
+        "max_ms": 2.84,
+        "bytes_per_response": 40.0,
+        "service": "ml (Python)",
+        "endpoint": "GET /health"
+      },
+      {
+        "url": "http://127.0.0.1:8090/health",
+        "method": "GET",
+        "concurrency": 10,
+        "requests": 300,
+        "ok": 300,
+        "error_rate": 0.0,
+        "status_codes": {
+          "200": 300
+        },
+        "wall_s": 0.584,
+        "rps": 513.7,
+        "mean_ms": 19.27,
+        "p50_ms": 7.98,
+        "p90_ms": 8.81,
+        "p95_ms": 14.59,
+        "p99_ms": 560.44,
+        "max_ms": 567.4,
+        "bytes_per_response": 40.0,
+        "service": "ml (Python)",
+        "endpoint": "GET /health"
+      },
+      {
+        "url": "http://127.0.0.1:8090/health",
+        "method": "GET",
+        "concurrency": 50,
+        "requests": 300,
+        "ok": 300,
+        "error_rate": 0.0,
+        "status_codes": {
+          "200": 300
+        },
+        "wall_s": 0.622,
+        "rps": 482.6,
+        "mean_ms": 97.23,
+        "p50_ms": 73.78,
+        "p90_ms": 204.52,
+        "p95_ms": 270.83,
+        "p99_ms": 473.99,
+        "max_ms": 578.79,
+        "bytes_per_response": 40.0,
+        "service": "ml (Python)",
+        "endpoint": "GET /health"
+      },
+      {
+        "url": "http://127.0.0.1:8090/predict",
+        "method": "POST",
+        "concurrency": 1,
+        "requests": 300,
+        "ok": 300,
+        "error_rate": 0.0,
+        "status_codes": {
+          "200": 300
+        },
+        "wall_s": 4.173,
+        "rps": 71.9,
+        "mean_ms": 13.9,
+        "p50_ms": 12.55,
+        "p90_ms": 19.21,
+        "p95_ms": 20.34,
+        "p99_ms": 22.67,
+        "max_ms": 42.83,
+        "bytes_per_response": 70.0,
+        "service": "ml (Python)",
+        "endpoint": "POST /predict"
+      },
+      {
+        "url": "http://127.0.0.1:8090/predict",
+        "method": "POST",
+        "concurrency": 10,
+        "requests": 300,
+        "ok": 300,
+        "error_rate": 0.0,
+        "status_codes": {
+          "200": 300
+        },
+        "wall_s": 6.078,
+        "rps": 49.4,
+        "mean_ms": 200.75,
+        "p50_ms": 203.51,
+        "p90_ms": 268.22,
+        "p95_ms": 280.69,
+        "p99_ms": 312.96,
+        "max_ms": 344.73,
+        "bytes_per_response": 70.0,
+        "service": "ml (Python)",
+        "endpoint": "POST /predict"
+      },
+      {
+        "url": "http://127.0.0.1:8090/predict",
+        "method": "POST",
+        "concurrency": 50,
+        "requests": 300,
+        "ok": 300,
+        "error_rate": 0.0,
+        "status_codes": {
+          "200": 300
+        },
+        "wall_s": 6.032,
+        "rps": 49.7,
+        "mean_ms": 977.36,
+        "p50_ms": 935.36,
+        "p90_ms": 1244.82,
+        "p95_ms": 2156.14,
+        "p99_ms": 3185.96,
+        "max_ms": 3492.92,
+        "bytes_per_response": 70.0,
+        "service": "ml (Python)",
+        "endpoint": "POST /predict"
+      },
+      {
+        "url": "http://127.0.0.1:8090/predict/batch",
+        "method": "POST",
+        "concurrency": 1,
+        "requests": 75,
+        "ok": 75,
+        "error_rate": 0.0,
+        "status_codes": {
+          "200": 75
+        },
+        "wall_s": 1.98,
+        "rps": 37.9,
+        "mean_ms": 26.4,
+        "p50_ms": 24.58,
+        "p90_ms": 33.95,
+        "p95_ms": 36.31,
+        "p99_ms": 44.74,
+        "max_ms": 62.44,
+        "bytes_per_response": 7087.0,
+        "service": "ml (Python)",
+        "endpoint": "POST /predict/batch (100)"
+      },
+      {
+        "url": "http://127.0.0.1:8090/predict/batch",
+        "method": "POST",
+        "concurrency": 10,
+        "requests": 75,
+        "ok": 75,
+        "error_rate": 0.0,
+        "status_codes": {
+          "200": 75
+        },
+        "wall_s": 3.36,
+        "rps": 22.3,
+        "mean_ms": 436.21,
+        "p50_ms": 441.63,
+        "p90_ms": 548.02,
+        "p95_ms": 596.13,
+        "p99_ms": 608.16,
+        "max_ms": 626.72,
+        "bytes_per_response": 7087.0,
+        "service": "ml (Python)",
+        "endpoint": "POST /predict/batch (100)"
+      },
+      {
+        "url": "http://127.0.0.1:8090/predict/batch",
+        "method": "POST",
+        "concurrency": 50,
+        "requests": 100,
+        "ok": 100,
+        "error_rate": 0.0,
+        "status_codes": {
+          "200": 100
+        },
+        "wall_s": 4.707,
+        "rps": 21.2,
+        "mean_ms": 2145.05,
+        "p50_ms": 2076.82,
+        "p90_ms": 3076.52,
+        "p95_ms": 3424.81,
+        "p99_ms": 3878.36,
+        "max_ms": 3957.61,
+        "bytes_per_response": 7087.0,
+        "service": "ml (Python)",
+        "endpoint": "POST /predict/batch (100)"
+      }
+    ]
+  }
+}

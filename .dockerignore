@@ -1,0 +1,18 @@
+# Docker build context for deploy/Dockerfile.ml and deploy/Dockerfile.dashboard
+.git/
+.gitignore
+.venv/
+**/__pycache__/
+*.pyc
+.env
+kaggle.json
+secrets/
+*-sa.json
+*service-account*.json
+serviceAccountKey.json
+data/raw/
+data/processed/matches*.parquet
+data/processed/*.jsonl
+reports/
+benchmarks/results/
+rust_processor/target/
