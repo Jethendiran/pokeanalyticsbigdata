@@ -6,8 +6,8 @@ import unittest
 from pathlib import Path
 
 
-MODULE_PATH = Path(__file__).resolve().parents[1] / "analytics" / "win_rate.py"
-SPEC = importlib.util.spec_from_file_location("win_rate", MODULE_PATH)
+MODULE_PATH = Path(__file__).resolve().parents[1] / "analytics" / "episode_outcomes.py"
+SPEC = importlib.util.spec_from_file_location("episode_outcomes", MODULE_PATH)
 assert SPEC is not None and SPEC.loader is not None
 win_rate = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(win_rate)

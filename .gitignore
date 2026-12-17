@@ -29,3 +29,6 @@ grookey_test.png
 rust_backend/src/bin/*test_backup.rs
 
 dashboard/*.bak
+
+# deployment output (public service URLs)
+deploy/urls.json
