@@ -9,10 +9,13 @@ matplotlib>=3.7
 
 # Firestore
 google-cloud-firestore>=2.11
-
 firebase-admin
+
+# Ingestion
 kagglehub
-pandas
+
+# Dashboard
+streamlit
 plotly
 requests
-streamlit
+
