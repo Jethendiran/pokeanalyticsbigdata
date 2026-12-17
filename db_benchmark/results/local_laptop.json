@@ -1,0 +1,5 @@
+{
+  "note": "Validation run from the laptop (Wi-Fi, France -> europe-west1), 2026-12-17, 5 reps. p50 in ms, load in s.",
+  "firestore": {"load_s": 72.96, "Q1": 64.83, "Q2": 395.97, "Q3": 6408.99, "Q4": 124.36, "Q5": 117.74, "Q6": 6704.17, "Q7": 150.92},
+  "bigquery": {"load_s": 6.88, "Q1": 738.82, "Q2": 869.49, "Q3": 610.72, "Q4": 610.92, "Q5": 527.74, "Q6": 633.26, "Q7": 920.06}
+}

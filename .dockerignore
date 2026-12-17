@@ -11,7 +11,7 @@ secrets/
 *service-account*.json
 serviceAccountKey.json
 data/raw/
-data/processed/matches*.parquet
+data/processed/matches_*.parquet
 data/processed/*.jsonl
 reports/
 benchmarks/results/

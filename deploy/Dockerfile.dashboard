@@ -5,7 +5,9 @@ WORKDIR /app
 COPY deploy/requirements-dashboard.txt .
 RUN pip install --no-cache-dir -r requirements-dashboard.txt
 COPY dashboard/ dashboard/
-COPY data/processed/card_catalog.json data/processed/
+COPY analytics/__init__.py analytics/common.py analytics/
+COPY db_benchmark/ db_benchmark/
+COPY data/processed/card_catalog.json data/processed/matches.parquet data/processed/card_reference.csv data/processed/
 EXPOSE 8080
 CMD exec streamlit run dashboard/app.py --server.port=${PORT} --server.address=0.0.0.0 \
     --server.headless=true --browser.gatherUsageStats=false

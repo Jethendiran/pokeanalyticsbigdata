@@ -1,0 +1,10 @@
+# Database benchmark (Firestore vs MongoDB Atlas vs BigQuery), run as a Cloud Run Job
+FROM python:3.11-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONPATH=/app
+WORKDIR /app
+COPY deploy/requirements-dbbench.txt .
+RUN pip install --no-cache-dir -r requirements-dbbench.txt
+COPY analytics/__init__.py analytics/common.py analytics/
+COPY db_benchmark/ db_benchmark/
+COPY data/processed/matches.parquet data/processed/card_reference.csv data/processed/
+ENTRYPOINT ["python", "-m", "db_benchmark.run"]

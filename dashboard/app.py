@@ -31,7 +31,10 @@ def fetch_api(endpoint: str) -> Any:
     return response.json()
 
 
-# Load live data
+# Load live data. A failure only blocks the pages that need the Rust API:
+# the ML and database-benchmark pages keep working.
+api_error = None
+health, analytics, cards, battles = {}, {}, [], []
 try:
     health = fetch_api("health")
     analytics = fetch_api("analytics")
@@ -39,12 +42,10 @@ try:
     battles = fetch_api("battles?limit=100")
 
 except requests.RequestException as error:
-    st.error(f"Cannot connect to PokéAnalytics API: {error}")
-    st.stop()
+    api_error = f"Cannot connect to PokéAnalytics API: {error}"
 
 except (KeyError, ValueError, TypeError) as error:
-    st.error(f"Unexpected API response: {error}")
-    st.stop()
+    api_error = f"Unexpected API response: {error}"
 
 
 card_df = pd.DataFrame(cards)
@@ -117,7 +118,8 @@ with st.sidebar:
             "Card Explorer",
             "Battle Explorer",
             "Advanced Analytics",
-            "Match Predictor"
+            "Match Predictor",
+            "DB Benchmark"
         ],
         index=0
     )
@@ -139,6 +141,11 @@ with st.sidebar:
 
     st.caption("Powered by Rust · Python · Axum · Firebase · scikit-learn")
 
+
+API_PAGES = {"Overview", "Card Explorer", "Battle Explorer", "Advanced Analytics"}
+if page in API_PAGES and api_error:
+    st.error(api_error)
+    st.stop()
 
 # Page 1: Overview
 if page == "Overview":
@@ -498,6 +505,12 @@ if page == "Match Predictor":
     if not features.empty:
         st.subheader("Variables les plus influentes")
         st.dataframe(features.round(4), width="stretch", hide_index=True)
+
+
+# Page 6: Database benchmark
+if page == "DB Benchmark":
+    from dashboard.db_benchmark_page import render
+    render()
 
 
 st.divider()

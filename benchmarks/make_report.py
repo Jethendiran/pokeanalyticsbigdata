@@ -204,13 +204,95 @@ if before and RES.get("http_local"):
 if RES.get("http_cloud_run"):
     md += http_section("http_cloud_run", "4.2 Sur Cloud Run (europe-west1)",
                        "Services déployés par `deploy/deploy.ps1` : 1 vCPU par instance, scale-to-zero, 5 instances max. "
-                       "Les latences incluent le réseau client → région GCP (TLS, ~10-30 ms depuis la France).")
+                       "Les latences incluent le réseau client → région GCP (TLS, ~10-30 ms depuis la France). "
+                       "À 50 clients, même `GET /` (qui ne fait rien) se dégrade : la limite vient surtout du client (un portable en Wi-Fi) "
+                       "et des nouvelles instances que Cloud Run démarre, pas du code. L'API ML (CPU-bound, 1 vCPU, concurrence 40 par instance) "
+                       "sature dès 10 clients à ~20 req/s par instance : c'est elle qu'il faudrait faire passer à l'échelle (plus d'instances, "
+                       "`--min-instances 1` pour éviter les cold starts de 1,2 % d'erreurs observés).")
 else:
     md += ["### 4.2 Sur Cloud Run", "",
            "> À compléter après déploiement : `.\\deploy\\deploy.ps1` puis "
            "`python -m benchmarks.run_benchmark --section http --deployed` et `python -m benchmarks.make_report`.", ""]
 
-md += ["## 5. Conclusions", "",
+# ------------------------------------------------------- databases (cloud) ---
+DBR = ROOT / "db_benchmark" / "results" / "latest.json"
+if DBR.exists():
+    db = json.loads(DBR.read_text(encoding="utf-8"))
+    dm, qs = db["meta"], db["meta"]["queries"]
+    order = [b for b in ("firestore", "mongodb", "bigquery") if b in db["backends"] and "error" not in db["backends"][b]]
+    col = {"firestore": SERIES[0], "mongodb": SERIES[1], "bigquery": SERIES[2]}
+    lab = {b: db["backends"][b]["label"] for b in order}
+
+    def ms(v):
+        return "—" if v is None else (f"{v / 1000:.2f} s" if v >= 1000 else f"{v:.0f} ms" if v >= 10 else f"{v:.1f} ms")
+
+    def cost(c):
+        if "reads" in c:
+            return f"{c['reads']:,} lect.".replace(",", " ")
+        if "bytes_billed" in c:
+            return f"{c['bytes_billed'] / 1e6:.0f} Mo"
+        return "—"
+
+    md += ["## 5. Bases de données cloud : " + " vs ".join(lab.values()), "",
+           f"Run : **{dm['runner']}**, région {dm['region']}, {dm['date'][:16].replace('T', ' ')} UTC. "
+           f"Mêmes données dans chaque base ({dm['rows']['matches']} matchs + {dm['rows']['player_matches']} lignes joueur-match), "
+           f"mêmes 7 requêtes métier, {dm['reps']} répétitions (3 pour les scans Firestore). "
+           "Chaque réponse est comparée au résultat calculé par pandas : une base rapide mais fausse ne compte pas.", ""]
+    md += [table(["", *lab.values()],
+                 [["Chargement des données"] + [f"{db['backends'][b]['load'].get('seconds', '—')} s" for b in order],
+                  ["Réponses exactes"] + [f"{sum(q['correct'] for q in db['backends'][b]['queries'].values())}/7" for b in order],
+                  ["Connexion (1er appel)"] + [ms(db['backends'][b]['connect_ms']) for b in order]]), ""]
+    rows = []
+    for k, q in qs.items():
+        rows.append([f"{k} · {q['label']}", q["stress"]] + [
+            f"{ms(db['backends'][b]['queries'][k]['p50_ms'])} ({cost(db['backends'][b]['queries'][k].get('cost', {}))})" for b in order])
+    md += ["Latence médiane (p50) et coût par requête :", "", table(["Requête", "Ce que ça teste", *lab.values()], rows), ""]
+
+    fig, ax = plt.subplots(figsize=(9, 3.8))
+    import numpy as _np
+    x = _np.arange(len(qs)); w = 0.8 / len(order)
+    for i, b in enumerate(order):
+        vals = [db["backends"][b]["queries"][k]["p50_ms"] for k in qs]
+        ax.bar(x + (i - (len(order) - 1) / 2) * w, vals, width=w * 0.92, color=col[b], label=lab[b])
+    ax.set_yscale("log"); ax.set_yticks([10, 100, 1000], ["10 ms", "100 ms", "1 s"])
+    ax.set_xticks(x, list(qs), fontsize=9); ax.set_ylabel("latence médiane")
+    ax.set_title("Latence par requête (Cloud Run, même région)"); ax.legend(frameon=False); ax.grid(axis="x", visible=False)
+    md += [f"![Bases de données]({save(fig, 'db_latency.png')})", ""]
+
+    conc_rows = []
+    for b in order:
+        for c in db["backends"][b].get("concurrency", {}).get("Q1", []):
+            conc_rows.append([lab[b], c["concurrency"], c["qps"], ms(c.get("p95_ms")), c["errors"]])
+    md += ["Lecture par id (Q1) sous charge, depuis un seul conteneur Cloud Run (1 vCPU) :", "",
+           table(["Base", "Requêtes simultanées", "Req/s", "p95", "Erreurs"], conc_rows), ""]
+
+    loc = ROOT / "db_benchmark" / "results" / "local_laptop.json"
+    if loc.exists():
+        L = json.loads(loc.read_text(encoding="utf-8"))
+        lrows = []
+        for b in order:
+            if b in L:
+                cl = db["backends"][b]
+                lrows.append([lab[b], "Chargement", f"{L[b]['load_s']} s", f"{cl['load'].get('seconds')} s",
+                              f"×{L[b]['load_s'] / cl['load']['seconds']:.1f}" if cl['load'].get('seconds') else "—"])
+                for k in ("Q1", "Q3"):
+                    lrows.append([lab[b], k, ms(L[b][k]), ms(cl["queries"][k]["p50_ms"]), f"×{L[b][k] / cl['queries'][k]['p50_ms']:.1f}"])
+        md += ["**Effet de l'emplacement du client.** Les mêmes mesures lancées depuis un portable en France (Wi-Fi) "
+               "sont nettement plus lentes : c'est la raison pour laquelle le benchmark tourne en Cloud Run Job dans la région des bases.", "",
+               table(["Base", "Mesure", "Depuis le portable", "Depuis Cloud Run", "Écart"], lrows), ""]
+
+    md += ["**Lecture.**",
+           "- **Firestore** est imbattable sur l'accès par clé (Q1 ≈ 14 ms) et les agrégations simples indexées (Q4, Q5), "
+           "mais il n'a ni GROUP BY ni JOIN : Q3 et Q6 obligent à rapatrier les ~9 600 documents (≈ 2 s, 9 622 lectures facturées "
+           "à chaque appel). Les agrégations filtrées exigent en plus des **index composites déclarés à l'avance**.",
+           "- **BigQuery** a une latence quasi constante (~300 ms) quelle que soit la requête : c'est le coût fixe d'un job. "
+           "Lent pour une lecture unitaire, mais c'est le seul des trois conçu pour le SQL analytique (GROUP BY / HAVING / JOIN) sur des To, et il charge "
+           "les données le plus vite (load job Parquet). Chaque requête est facturée 10 Mo minimum.",
+           "- **MongoDB Atlas** (pipeline $group côté serveur) : " + (
+               "voir les colonnes ci-dessus." if "mongodb" in order else
+               "code prêt et validé hors-ligne (mêmes réponses que pandas), mesure cloud en attente du cluster Atlas."), ""]
+
+md += ["## 6. Conclusions", "",
        "- **Le volume est à l'ingestion** : 21 Go de JSON → 0,13 Mo de Parquet. C'est l'étape à paralléliser ; au-delà, "
        "tout le pipeline analytique + ML tient en moins d'une minute sur un portable.",
        "- **Le ML apporte un gain mesurable** sur les baselines, avec un modèle de 19 Mo servi en ~10 ms par prédiction.",
@@ -218,6 +300,9 @@ md += ["## 5. Conclusions", "",
        "- **Pour monter en charge** : sur Cloud Run, augmenter `--max-instances` (scalabilité horizontale), garder `concurrency` "
        "bas pour l'API ML (CPU-bound, GIL) et haut pour l'API Rust (I/O-bound vers Firestore) ; `--min-instances 1` supprime le "
        "cold start pour une démo.",
+       "- **Le bon outil dépend de la requête** : Firestore pour servir l'application (lecture par id, temps réel), "
+       "BigQuery pour l'analytique (GROUP BY sur tout l'historique), MongoDB comme compromis. Une architecture réaliste combine "
+       "Firestore (opérationnel) + BigQuery (analytique), alimenté par l'ingestion.",
        "- **Côté Firestore**, les endpoints `/cards` et `/battles` font une requête par appel : un cache mémoire de quelques secondes "
        "dans l'API Rust réduirait la latence et le nombre de lectures facturées.", ""]
 

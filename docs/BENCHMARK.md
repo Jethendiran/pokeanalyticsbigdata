@@ -9,9 +9,9 @@ Mesures produites par `python -m benchmarks.run_benchmark` puis mises en forme p
 | CPU | Intel(R) Core(TM) i5-9300H CPU @ 2.40GHz |
 | Cœurs (physiques / logiques) | 4 / 8 |
 | RAM | 11.9 Go |
-| OS | Windows-10-10.0.26200-SP0 |
+| OS | Windows-10-10.0.26300-SP0 |
 | Python | 3.11.9 |
-| Date | 2026-12-17T00:41:21+00:00 |
+| Date | 2026-12-17T14:55:22+00:00 |
 
 ## 1. Ingestion : JSON brut → table `matches`
 
@@ -111,14 +111,97 @@ Effet du correctif `n_jobs=1` sur `POST /predict` :
 | 10 | 26.0 | 49.4 | ×1.9 | 441.96 | 280.69 |
 | 50 | 25.3 | 49.7 | ×2.0 | 2774.2 | 2156.14 |
 
-### 4.2 Sur Cloud Run
+### 4.2 Sur Cloud Run (europe-west1)
 
-> À compléter après déploiement : `.\deploy\deploy.ps1` puis `python -m benchmarks.run_benchmark --section http --deployed` et `python -m benchmarks.make_report`.
+Services déployés par `deploy/deploy.ps1` : 1 vCPU par instance, scale-to-zero, 5 instances max. Les latences incluent le réseau client → région GCP (TLS, ~10-30 ms depuis la France). À 50 clients, même `GET /` (qui ne fait rien) se dégrade : la limite vient surtout du client (un portable en Wi-Fi) et des nouvelles instances que Cloud Run démarre, pas du code. L'API ML (CPU-bound, 1 vCPU, concurrence 40 par instance) sature dès 10 clients à ~20 req/s par instance : c'est elle qu'il faudrait faire passer à l'échelle (plus d'instances, `--min-instances 1` pour éviter les cold starts de 1,2 % d'erreurs observés).
 
-## 5. Conclusions
+Premier appel (cold start si l'instance était à zéro) : `pokeanalytics-ml-k2yp44rsbq-ew.a.run.app/health` 143.5 ms, `pokeanalytics-api-k2yp44rsbq-ew.a.run.app/` 95.6 ms, `pokeanalytics-dashboard-k2yp44rsbq-ew.a.run.app` 87.4 ms
+
+| Service | Endpoint | Concurrence | Req/s | p50 (ms) | p95 (ms) | p99 (ms) | Erreurs |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| api (Rust) | GET / | 1 | 36.3 | 26.83 | 33.39 | 41.35 | 0.0% |
+| api (Rust) | GET / | 10 | 326.6 | 27.1 | 60.42 | 76.47 | 0.0% |
+| api (Rust) | GET / | 50 | 118.3 | 263.33 | 1131.02 | 1453.93 | 0.0% |
+| api (Rust) | GET /health | 1 | 28.4 | 34.46 | 42.13 | 46.76 | 0.0% |
+| api (Rust) | GET /health | 10 | 231.7 | 38.42 | 62.36 | 104.52 | 0.0% |
+| api (Rust) | GET /health | 50 | 113.7 | 230.06 | 1243.25 | 1480.76 | 0.0% |
+| api (Rust) | GET /analytics | 1 | 27.4 | 34.24 | 46.98 | 78.17 | 0.0% |
+| api (Rust) | GET /analytics | 10 | 234.1 | 35.78 | 89.22 | 106.34 | 0.0% |
+| api (Rust) | GET /analytics | 50 | 120.4 | 256.22 | 1013.22 | 1459.94 | 0.0% |
+| api (Rust) | GET /cards?limit=50 | 1 | 23.2 | 40.96 | 53.61 | 71.63 | 0.0% |
+| api (Rust) | GET /cards?limit=50 | 10 | 192.0 | 47.78 | 73.54 | 121.41 | 0.0% |
+| api (Rust) | GET /cards?limit=50 | 50 | 123.3 | 226.83 | 1067.61 | 1571.03 | 0.0% |
+| api (Rust) | GET /battles?limit=20 | 1 | 25.2 | 37.88 | 50.06 | 72.52 | 0.0% |
+| api (Rust) | GET /battles?limit=20 | 10 | 223.3 | 39.96 | 77.04 | 109.92 | 0.0% |
+| api (Rust) | GET /battles?limit=20 | 50 | 111.2 | 231.37 | 1246.71 | 1927.04 | 0.0% |
+| ml (Python) | GET /health | 1 | 32.7 | 28.65 | 40.47 | 49.64 | 0.0% |
+| ml (Python) | GET /health | 10 | 274.9 | 32.35 | 50.37 | 91.84 | 0.0% |
+| ml (Python) | GET /health | 50 | 122.1 | 251.7 | 1057.45 | 1653.03 | 0.0% |
+| ml (Python) | POST /predict | 1 | 20.6 | 47.59 | 57.15 | 68.28 | 0.0% |
+| ml (Python) | POST /predict | 10 | 21.7 | 452.99 | 618.2 | 754.29 | 0.0% |
+| ml (Python) | POST /predict | 50 | 16.8 | 1024.53 | 14220.88 | 14697.18 | 1.2% |
+| ml (Python) | POST /predict/batch (100) | 1 | 13.3 | 73.35 | 92.07 | 102.24 | 0.0% |
+| ml (Python) | POST /predict/batch (100) | 10 | 15.7 | 679.21 | 990.12 | 1034.81 | 0.0% |
+| ml (Python) | POST /predict/batch (100) | 50 | 22.1 | 595.01 | 4345.05 | 4429.84 | 0.0% |
+
+![4.2 Sur Cloud Run (europe-west1)](benchmark/http_cloud_run.png)
+
+## 5. Bases de données cloud : Firestore vs BigQuery
+
+Run : **Cloud Run Job pokeanalytics-dbbench**, région europe-west1, 2026-12-17 14:53 UTC. Mêmes données dans chaque base (4811 matchs + 9622 lignes joueur-match), mêmes 7 requêtes métier, 20 répétitions (3 pour les scans Firestore). Chaque réponse est comparée au résultat calculé par pandas : une base rapide mais fausse ne compte pas.
+
+|  | Firestore | BigQuery |
+|---|---:|---:|
+| Chargement des données | 9.71 s | 4.45 s |
+| Réponses exactes | 7/7 | 7/7 |
+| Connexion (1er appel) | 2.07 s | 471 ms |
+
+Latence médiane (p50) et coût par requête :
+
+| Requête | Ce que ça teste | Firestore | BigQuery |
+|---|---:|---:|---:|
+| Q1 · Lecture d'un match par id | accès clé-valeur | 14 ms (1 lect.) | 350 ms (10 Mo) |
+| Q2 · Win-rate par type de deck | GROUP BY 1 clé | 121 ms (15 lect.) | 309 ms (10 Mo) |
+| Q3 · Matrice archétype vs archétype | GROUP BY 2 clés | 2.09 s (9 622 lect.) | 285 ms (10 Mo) |
+| Q4 · Carte X contre type Y | filtre tableau + égalité | 19 ms (2 lect.) | 290 ms (10 Mo) |
+| Q5 · Parties finies en ≤ 5 tours | filtre d'intervalle + agrégat | 12 ms (1 lect.) | 276 ms (10 Mo) |
+| Q6 · Top 10 joueurs (≥ 20 parties) | GROUP BY + HAVING + tri | 1.99 s (9 622 lect.) | 276 ms (10 Mo) |
+| Q7 · Durée moyenne des parties | agrégat sur toute la table | 31 ms (5 lect.) | 271 ms (10 Mo) |
+
+![Bases de données](benchmark/db_latency.png)
+
+Lecture par id (Q1) sous charge, depuis un seul conteneur Cloud Run (1 vCPU) :
+
+| Base | Requêtes simultanées | Req/s | p95 | Erreurs |
+|---|---:|---:|---:|---:|
+| Firestore | 1 | 110.9 | 11 ms | 0 |
+| Firestore | 10 | 820.2 | 15 ms | 0 |
+| Firestore | 50 | 539.1 | 115 ms | 0 |
+| BigQuery | 1 | 3.6 | 330 ms | 0 |
+| BigQuery | 10 | 33.4 | 362 ms | 0 |
+| BigQuery | 50 | 64.3 | 1.04 s | 0 |
+
+**Effet de l'emplacement du client.** Les mêmes mesures lancées depuis un portable en France (Wi-Fi) sont nettement plus lentes : c'est la raison pour laquelle le benchmark tourne en Cloud Run Job dans la région des bases.
+
+| Base | Mesure | Depuis le portable | Depuis Cloud Run | Écart |
+|---|---:|---:|---:|---:|
+| Firestore | Chargement | 72.96 s | 9.71 s | ×7.5 |
+| Firestore | Q1 | 65 ms | 14 ms | ×4.5 |
+| Firestore | Q3 | 6.41 s | 2.09 s | ×3.1 |
+| BigQuery | Chargement | 6.88 s | 4.45 s | ×1.5 |
+| BigQuery | Q1 | 739 ms | 350 ms | ×2.1 |
+| BigQuery | Q3 | 611 ms | 285 ms | ×2.1 |
+
+**Lecture.**
+- **Firestore** est imbattable sur l'accès par clé (Q1 ≈ 14 ms) et les agrégations simples indexées (Q4, Q5), mais il n'a ni GROUP BY ni JOIN : Q3 et Q6 obligent à rapatrier les ~9 600 documents (≈ 2 s, 9 622 lectures facturées à chaque appel). Les agrégations filtrées exigent en plus des **index composites déclarés à l'avance**.
+- **BigQuery** a une latence quasi constante (~300 ms) quelle que soit la requête : c'est le coût fixe d'un job. Lent pour une lecture unitaire, mais c'est le seul des trois conçu pour le SQL analytique (GROUP BY / HAVING / JOIN) sur des To, et il charge les données le plus vite (load job Parquet). Chaque requête est facturée 10 Mo minimum.
+- **MongoDB Atlas** (pipeline $group côté serveur) : code prêt et validé hors-ligne (mêmes réponses que pandas), mesure cloud en attente du cluster Atlas.
+
+## 6. Conclusions
 
 - **Le volume est à l'ingestion** : 21 Go de JSON → 0,13 Mo de Parquet. C'est l'étape à paralléliser ; au-delà, tout le pipeline analytique + ML tient en moins d'une minute sur un portable.
 - **Le ML apporte un gain mesurable** sur les baselines, avec un modèle de 19 Mo servi en ~10 ms par prédiction.
 - **Le benchmark a trouvé un vrai problème** (thread-pool scikit-learn par requête) et l'a corrigé : débit ×3 sur `/predict`.
 - **Pour monter en charge** : sur Cloud Run, augmenter `--max-instances` (scalabilité horizontale), garder `concurrency` bas pour l'API ML (CPU-bound, GIL) et haut pour l'API Rust (I/O-bound vers Firestore) ; `--min-instances 1` supprime le cold start pour une démo.
+- **Le bon outil dépend de la requête** : Firestore pour servir l'application (lecture par id, temps réel), BigQuery pour l'analytique (GROUP BY sur tout l'historique), MongoDB comme compromis. Une architecture réaliste combine Firestore (opérationnel) + BigQuery (analytique), alimenté par l'ingestion.
 - **Côté Firestore**, les endpoints `/cards` et `/battles` font une requête par appel : un cache mémoire de quelques secondes dans l'API Rust réduirait la latence et le nombre de lectures facturées.
