@@ -11,6 +11,7 @@ import requests
 from dashboard.theme import apply_theme
 
 API_URL = os.environ.get("POKEANALYTICS_API_URL", "http://127.0.0.1:8000").rstrip("/")
+ML_URL = os.environ.get("POKEANALYTICS_ML_URL", "http://127.0.0.1:8080").rstrip("/")
 
 st.set_page_config(
     page_title="PokéAnalytics",
@@ -115,7 +116,8 @@ with st.sidebar:
             "Overview",
             "Card Explorer",
             "Battle Explorer",
-            "Advanced Analytics"
+            "Advanced Analytics",
+            "Match Predictor"
         ],
         index=0
     )
@@ -135,7 +137,7 @@ with st.sidebar:
 
     st.divider()
 
-    st.caption("Powered by Rust · Python · Axum · Firebase")
+    st.caption("Powered by Rust · Python · Axum · Firebase · scikit-learn")
 
 
 # Page 1: Overview
@@ -440,6 +442,62 @@ elif page == "Advanced Analytics":
     })
 
     st.dataframe(summary, width="stretch", hide_index=True)
+
+
+# Page 5: Match Predictor (ML)
+if page == "Match Predictor":
+
+    st.title("🔮 Match Predictor")
+    st.caption("Probabilité de victoire estimée avant la partie, à partir des decklists")
+
+    def ml_get(endpoint: str) -> Any:
+        session = requests.Session()
+        session.trust_env = False
+        response = session.get(f"{ML_URL}/{endpoint}", timeout=20)
+        response.raise_for_status()
+        return response.json()
+
+    try:
+        model_info = ml_get("model")
+        decks = ml_get("decks")
+    except requests.RequestException as error:
+        st.error(f"Cannot connect to the ML API ({ML_URL}): {error}")
+        st.stop()
+
+    labels = [f"{d['archetype']} · {d['type']} ({d['games']} parties)" for d in decks]
+    col_a, col_b = st.columns(2)
+    with col_a:
+        choice_0 = st.selectbox("Deck du joueur 0 (joue en premier)", labels, index=0)
+    with col_b:
+        choice_1 = st.selectbox("Deck du joueur 1", labels, index=min(1, len(labels) - 1))
+    deck_0 = decks[labels.index(choice_0)]["deck"]
+    deck_1 = decks[labels.index(choice_1)]["deck"]
+
+    if st.button("Prédire le vainqueur", type="primary"):
+        session = requests.Session()
+        session.trust_env = False
+        result = session.post(f"{ML_URL}/predict", json={
+            "deck_0": deck_0, "deck_1": deck_1, "first_player": 0
+        }, timeout=20).json()
+        p0 = result["proba_player0_wins"]
+        c1, c2, c3 = st.columns(3)
+        c1.metric("Joueur 0 gagne", f"{p0:.1%}")
+        c2.metric("Joueur 1 gagne", f"{1 - p0:.1%}")
+        c3.metric("Vainqueur prédit", f"Joueur {result['predicted_winner']}")
+        st.progress(p0)
+
+    st.divider()
+    st.subheader(f"Modèle déployé : {model_info.get('best_model')}")
+    st.caption(
+        f"Entraîné sur {model_info.get('n_train')} matchs, testé sur {model_info.get('n_test')} "
+        "(hold-out 20 %, jamais vus à l'entraînement)"
+    )
+    holdout = pd.DataFrame(model_info.get("holdout", {})).T
+    st.dataframe(holdout.round(3), width="stretch")
+    features = pd.DataFrame(model_info.get("top_features", []))
+    if not features.empty:
+        st.subheader("Variables les plus influentes")
+        st.dataframe(features.round(4), width="stretch", hide_index=True)
 
 
 st.divider()

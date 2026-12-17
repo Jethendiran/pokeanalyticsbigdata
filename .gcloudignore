@@ -1,0 +1,19 @@
+# Uploaded to Cloud Build by `gcloud builds submit`. Unlike .gitignore, the
+# trained model and the analytics JSON MUST be sent (they are baked into images).
+.git/
+.gitignore
+.venv/
+**/__pycache__/
+*.pyc
+.env
+kaggle.json
+secrets/
+*-sa.json
+*service-account*.json
+serviceAccountKey.json
+data/raw/
+data/processed/matches*.parquet
+data/processed/*.jsonl
+reports/
+benchmarks/results/
+rust_processor/target/

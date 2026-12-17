@@ -1,0 +1,26 @@
+# Builds the 3 PokéAnalytics images in parallel and pushes them to Artifact Registry.
+#   gcloud builds submit --config deploy/cloudbuild.yaml --substitutions=_REGION=europe-west1,_REPO=pokeanalytics,_TAG=v1 .
+substitutions:
+  _REGION: europe-west1
+  _REPO: pokeanalytics
+  _TAG: latest
+steps:
+  - id: api
+    name: gcr.io/cloud-builders/docker
+    args: ["build", "-t", "${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/api:${_TAG}", "rust_processor"]
+    waitFor: ["-"]
+  - id: ml
+    name: gcr.io/cloud-builders/docker
+    args: ["build", "-f", "deploy/Dockerfile.ml", "-t", "${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/ml:${_TAG}", "."]
+    waitFor: ["-"]
+  - id: dashboard
+    name: gcr.io/cloud-builders/docker
+    args: ["build", "-f", "deploy/Dockerfile.dashboard", "-t", "${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/dashboard:${_TAG}", "."]
+    waitFor: ["-"]
+images:
+  - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/api:${_TAG}
+  - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/ml:${_TAG}
+  - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/dashboard:${_TAG}
+options:
+  machineType: E2_HIGHCPU_8
+timeout: 1800s
