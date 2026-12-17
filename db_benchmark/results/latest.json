@@ -1,0 +1,395 @@
+{
+  "meta": {
+    "date": "2026-12-17T13:34:40+00:00",
+    "runner": "local (LAPTOP-AMTAD4KV)",
+    "region": "local",
+    "rows": {
+      "matches": 4811,
+      "player_matches": 9622
+    },
+    "scale": 1,
+    "reps": 5,
+    "scan_reps": 1,
+    "params": {
+      "card": 66,
+      "card_name": "Dudunsparce",
+      "opp_type": "Psychic",
+      "deck_types": [
+        "Darkness",
+        "Fighting",
+        "Fire",
+        "Grass",
+        "Metal",
+        "Psychic",
+        "Water"
+      ],
+      "quick_turns": 5,
+      "top_min_games": 20
+    },
+    "queries": {
+      "Q1": {
+        "label": "Lecture d'un match par id",
+        "stress": "accès clé-valeur"
+      },
+      "Q2": {
+        "label": "Win-rate par type de deck",
+        "stress": "GROUP BY 1 clé"
+      },
+      "Q3": {
+        "label": "Matrice archétype vs archétype",
+        "stress": "GROUP BY 2 clés"
+      },
+      "Q4": {
+        "label": "Carte X contre type Y",
+        "stress": "filtre tableau + égalité"
+      },
+      "Q5": {
+        "label": "Parties finies en ≤ 5 tours",
+        "stress": "filtre d'intervalle + agrégat"
+      },
+      "Q6": {
+        "label": "Top 10 joueurs (≥ 20 parties)",
+        "stress": "GROUP BY + HAVING + tri"
+      },
+      "Q7": {
+        "label": "Durée moyenne des parties",
+        "stress": "agrégat sur toute la table"
+      }
+    }
+  },
+  "backends": {
+    "firestore": {
+      "label": "Firestore",
+      "connect_ms": 1982.1,
+      "load": {
+        "skipped": true,
+        "note": "déjà chargé (--load pour recharger)"
+      },
+      "queries": {
+        "Q1": {
+          "n": 5,
+          "mean_ms": 70.63,
+          "p50_ms": 64.83,
+          "p95_ms": 105.16,
+          "min_ms": 41.64,
+          "max_ms": 111.83,
+          "cold_ms": 68.53,
+          "correct": true,
+          "cost": {
+            "reads": 1
+          }
+        },
+        "Q2": {
+          "n": 5,
+          "mean_ms": 457.38,
+          "p50_ms": 395.97,
+          "p95_ms": 684.29,
+          "min_ms": 272.92,
+          "max_ms": 697.46,
+          "cold_ms": 682.21,
+          "correct": true,
+          "cost": {
+            "reads": 15,
+            "note": "7 requêtes d'agrégation (1 par type)"
+          }
+        },
+        "Q3": {
+          "n": 1,
+          "mean_ms": 6408.99,
+          "p50_ms": 6408.99,
+          "p95_ms": 6408.99,
+          "min_ms": 6408.99,
+          "max_ms": 6408.99,
+          "cold_ms": 6764.06,
+          "correct": true,
+          "cost": {
+            "reads": 9622,
+            "note": "scan client (pas de GROUP BY)"
+          }
+        },
+        "Q4": {
+          "n": 5,
+          "mean_ms": 133.37,
+          "p50_ms": 124.36,
+          "p95_ms": 228.24,
+          "min_ms": 42.82,
+          "max_ms": 235.1,
+          "cold_ms": 198.4,
+          "correct": true,
+          "cost": {
+            "reads": 2
+          }
+        },
+        "Q5": {
+          "n": 5,
+          "mean_ms": 133.51,
+          "p50_ms": 117.74,
+          "p95_ms": 250.68,
+          "min_ms": 35.72,
+          "max_ms": 266.82,
+          "cold_ms": 56.46,
+          "correct": true,
+          "cost": {
+            "reads": 1
+          }
+        },
+        "Q6": {
+          "n": 1,
+          "mean_ms": 6704.17,
+          "p50_ms": 6704.17,
+          "p95_ms": 6704.17,
+          "min_ms": 6704.17,
+          "max_ms": 6704.17,
+          "cold_ms": 6428.35,
+          "correct": true,
+          "cost": {
+            "reads": 9622,
+            "note": "scan client (pas de GROUP BY)"
+          }
+        },
+        "Q7": {
+          "n": 5,
+          "mean_ms": 174.94,
+          "p50_ms": 150.92,
+          "p95_ms": 297.64,
+          "min_ms": 92.1,
+          "max_ms": 331.52,
+          "cold_ms": 212.72,
+          "correct": true,
+          "cost": {
+            "reads": 5
+          }
+        }
+      },
+      "concurrency": {
+        "Q1": [
+          {
+            "concurrency": 1,
+            "requests": 40,
+            "errors": 0,
+            "qps": 13.4,
+            "n": 40,
+            "mean_ms": 74.63,
+            "p50_ms": 30.68,
+            "p95_ms": 352.99,
+            "min_ms": 24.37,
+            "max_ms": 369.86
+          },
+          {
+            "concurrency": 10,
+            "requests": 40,
+            "errors": 0,
+            "qps": 205.2,
+            "n": 40,
+            "mean_ms": 42.23,
+            "p50_ms": 42.19,
+            "p95_ms": 55.42,
+            "min_ms": 26.85,
+            "max_ms": 58.99
+          }
+        ],
+        "Q4": [
+          {
+            "concurrency": 1,
+            "requests": 40,
+            "errors": 0,
+            "qps": 22.7,
+            "n": 40,
+            "mean_ms": 43.97,
+            "p50_ms": 41.16,
+            "p95_ms": 54.24,
+            "min_ms": 35.75,
+            "max_ms": 98.16
+          },
+          {
+            "concurrency": 10,
+            "requests": 40,
+            "errors": 0,
+            "qps": 138.5,
+            "n": 40,
+            "mean_ms": 58.96,
+            "p50_ms": 58.26,
+            "p95_ms": 79.15,
+            "min_ms": 36.41,
+            "max_ms": 89.48
+          }
+        ]
+      },
+      "storage": {
+        "note": "taille non exposée par l'API (voir console Firestore)"
+      }
+    },
+    "bigquery": {
+      "label": "BigQuery",
+      "connect_ms": 2647.7,
+      "load": {
+        "skipped": true,
+        "note": "déjà chargé (--load pour recharger)"
+      },
+      "queries": {
+        "Q1": {
+          "n": 5,
+          "mean_ms": 797.57,
+          "p50_ms": 738.82,
+          "p95_ms": 1130.19,
+          "min_ms": 595.53,
+          "max_ms": 1225.95,
+          "cold_ms": 873.46,
+          "correct": true,
+          "cost": {
+            "bytes_billed": 10485760,
+            "bytes_processed": 115464,
+            "slot_ms": 5
+          }
+        },
+        "Q2": {
+          "n": 5,
+          "mean_ms": 858.79,
+          "p50_ms": 869.49,
+          "p95_ms": 1412.94,
+          "min_ms": 420.17,
+          "max_ms": 1532.73,
+          "cold_ms": 438.18,
+          "correct": true,
+          "cost": {
+            "bytes_billed": 10485760,
+            "bytes_processed": 156638,
+            "slot_ms": 5
+          }
+        },
+        "Q3": {
+          "n": 5,
+          "mean_ms": 719.2,
+          "p50_ms": 610.72,
+          "p95_ms": 932.98,
+          "min_ms": 556.9,
+          "max_ms": 935.15,
+          "cold_ms": 786.18,
+          "correct": true,
+          "cost": {
+            "bytes_billed": 10485760,
+            "bytes_processed": 431146,
+            "slot_ms": 5
+          }
+        },
+        "Q4": {
+          "n": 5,
+          "mean_ms": 582.99,
+          "p50_ms": 610.92,
+          "p95_ms": 642.19,
+          "min_ms": 499.47,
+          "max_ms": 643.36,
+          "cold_ms": 794.33,
+          "correct": true,
+          "cost": {
+            "bytes_billed": 10485760,
+            "bytes_processed": 1719606,
+            "slot_ms": 9
+          }
+        },
+        "Q5": {
+          "n": 5,
+          "mean_ms": 543.95,
+          "p50_ms": 527.74,
+          "p95_ms": 695.52,
+          "min_ms": 351.26,
+          "max_ms": 719.91,
+          "cold_ms": 391.94,
+          "correct": true,
+          "cost": {
+            "bytes_billed": 10485760,
+            "bytes_processed": 153952,
+            "slot_ms": 6
+          }
+        },
+        "Q6": {
+          "n": 5,
+          "mean_ms": 692.61,
+          "p50_ms": 633.26,
+          "p95_ms": 1015.03,
+          "min_ms": 362.79,
+          "max_ms": 1029.21,
+          "cold_ms": 374.94,
+          "correct": true,
+          "cost": {
+            "bytes_billed": 10485760,
+            "bytes_processed": 194397,
+            "slot_ms": 7
+          }
+        },
+        "Q7": {
+          "n": 5,
+          "mean_ms": 1063.84,
+          "p50_ms": 920.06,
+          "p95_ms": 1757.67,
+          "min_ms": 556.56,
+          "max_ms": 1939.73,
+          "cold_ms": 1006.81,
+          "correct": true,
+          "cost": {
+            "bytes_billed": 10485760,
+            "bytes_processed": 38488,
+            "slot_ms": 5
+          }
+        }
+      },
+      "concurrency": {
+        "Q1": [
+          {
+            "concurrency": 1,
+            "requests": 40,
+            "errors": 0,
+            "qps": 1.6,
+            "n": 40,
+            "mean_ms": 616.17,
+            "p50_ms": 492.73,
+            "p95_ms": 1320.99,
+            "min_ms": 296.38,
+            "max_ms": 1734.39
+          },
+          {
+            "concurrency": 10,
+            "requests": 40,
+            "errors": 0,
+            "qps": 11.3,
+            "n": 40,
+            "mean_ms": 826.84,
+            "p50_ms": 369.08,
+            "p95_ms": 2471.93,
+            "min_ms": 307.13,
+            "max_ms": 2504.71
+          }
+        ],
+        "Q4": [
+          {
+            "concurrency": 1,
+            "requests": 40,
+            "errors": 0,
+            "qps": 2.3,
+            "n": 40,
+            "mean_ms": 436.7,
+            "p50_ms": 366.12,
+            "p95_ms": 711.72,
+            "min_ms": 300.84,
+            "max_ms": 1175.07
+          },
+          {
+            "concurrency": 10,
+            "requests": 40,
+            "errors": 0,
+            "qps": 19.5,
+            "n": 40,
+            "mean_ms": 496.49,
+            "p50_ms": 463.86,
+            "p95_ms": 656.17,
+            "min_ms": 381.8,
+            "max_ms": 688.48
+          }
+        ]
+      },
+      "storage": {
+        "data_mb": 3.15
+      }
+    }
+  }
+}
