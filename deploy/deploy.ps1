@@ -14,7 +14,9 @@ param(
     [string]$Tag       = (git rev-parse --short HEAD),
     [switch]$SkipBuild
 )
-$ErrorActionPreference = "Stop"
+# "Continue": Windows PowerShell 5.1 turns gcloud's informational stderr into
+# errors under "Stop". Failures are detected through $LASTEXITCODE instead.
+$ErrorActionPreference = "Continue"
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
 

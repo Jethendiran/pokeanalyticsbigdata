@@ -4,9 +4,9 @@
     "logical_cores": 8,
     "physical_cores": 4,
     "ram_gb": 11.9,
-    "os": "Windows-10-10.0.26200-SP0",
+    "os": "Windows-10-10.0.26300-SP0",
     "python": "3.11.9",
-    "date": "2026-12-17T00:41:21+00:00"
+    "date": "2026-12-17T14:55:22+00:00"
   },
   "ingestion": {
     "files": 300,
@@ -698,6 +698,559 @@
         "p95_ms": 3424.81,
         "p99_ms": 3878.36,
         "max_ms": 3957.61,
+        "bytes_per_response": 7087.0,
+        "service": "ml (Python)",
+        "endpoint": "POST /predict/batch (100)"
+      }
+    ]
+  },
+  "http_cloud_run": {
+    "api_url": "https://pokeanalytics-api-k2yp44rsbq-ew.a.run.app",
+    "ml_url": "https://pokeanalytics-ml-k2yp44rsbq-ew.a.run.app",
+    "dashboard_url": "https://pokeanalytics-dashboard-k2yp44rsbq-ew.a.run.app",
+    "cold_start": [
+      {
+        "url": "https://pokeanalytics-ml-k2yp44rsbq-ew.a.run.app/health",
+        "status": 200,
+        "ms": 143.5
+      },
+      {
+        "url": "https://pokeanalytics-api-k2yp44rsbq-ew.a.run.app/",
+        "status": 200,
+        "ms": 95.6
+      },
+      {
+        "url": "https://pokeanalytics-dashboard-k2yp44rsbq-ew.a.run.app",
+        "status": 200,
+        "ms": 87.4
+      }
+    ],
+    "runs": [
+      {
+        "url": "https://pokeanalytics-api-k2yp44rsbq-ew.a.run.app/",
+        "method": "GET",
+        "concurrency": 1,
+        "requests": 200,
+        "ok": 200,
+        "error_rate": 0.0,
+        "status_codes": {
+          "200": 200
+        },
+        "wall_s": 5.517,
+        "rps": 36.3,
+        "mean_ms": 27.58,
+        "p50_ms": 26.83,
+        "p90_ms": 31.89,
+        "p95_ms": 33.39,
+        "p99_ms": 41.35,
+        "max_ms": 52.53,
+        "bytes_per_response": 96.0,
+        "service": "api (Rust)",
+        "endpoint": "GET /"
+      },
+      {
+        "url": "https://pokeanalytics-api-k2yp44rsbq-ew.a.run.app/",
+        "method": "GET",
+        "concurrency": 10,
+        "requests": 200,
+        "ok": 200,
+        "error_rate": 0.0,
+        "status_codes": {
+          "200": 200
+        },
+        "wall_s": 0.612,
+        "rps": 326.6,
+        "mean_ms": 30.07,
+        "p50_ms": 27.1,
+        "p90_ms": 33.24,
+        "p95_ms": 60.42,
+        "p99_ms": 76.47,
+        "max_ms": 93.74,
+        "bytes_per_response": 96.0,
+        "service": "api (Rust)",
+        "endpoint": "GET /"
+      },
+      {
+        "url": "https://pokeanalytics-api-k2yp44rsbq-ew.a.run.app/",
+        "method": "GET",
+        "concurrency": 50,
+        "requests": 250,
+        "ok": 250,
+        "error_rate": 0.0,
+        "status_codes": {
+          "200": 250
+        },
+        "wall_s": 2.113,
+        "rps": 118.3,
+        "mean_ms": 388.42,
+        "p50_ms": 263.33,
+        "p90_ms": 888.07,
+        "p95_ms": 1131.02,
+        "p99_ms": 1453.93,
+        "max_ms": 1596.01,
+        "bytes_per_response": 96.0,
+        "service": "api (Rust)",
+        "endpoint": "GET /"
+      },
+      {
+        "url": "https://pokeanalytics-api-k2yp44rsbq-ew.a.run.app/health",
+        "method": "GET",
+        "concurrency": 1,
+        "requests": 200,
+        "ok": 200,
+        "error_rate": 0.0,
+        "status_codes": {
+          "200": 200
+        },
+        "wall_s": 7.046,
+        "rps": 28.4,
+        "mean_ms": 35.23,
+        "p50_ms": 34.46,
+        "p90_ms": 40.24,
+        "p95_ms": 42.13,
+        "p99_ms": 46.76,
+        "max_ms": 78.14,
+        "bytes_per_response": 43.0,
+        "service": "api (Rust)",
+        "endpoint": "GET /health"
+      },
+      {
+        "url": "https://pokeanalytics-api-k2yp44rsbq-ew.a.run.app/health",
+        "method": "GET",
+        "concurrency": 10,
+        "requests": 200,
+        "ok": 200,
+        "error_rate": 0.0,
+        "status_codes": {
+          "200": 200
+        },
+        "wall_s": 0.863,
+        "rps": 231.7,
+        "mean_ms": 42.1,
+        "p50_ms": 38.42,
+        "p90_ms": 48.45,
+        "p95_ms": 62.36,
+        "p99_ms": 104.52,
+        "max_ms": 214.68,
+        "bytes_per_response": 43.0,
+        "service": "api (Rust)",
+        "endpoint": "GET /health"
+      },
+      {
+        "url": "https://pokeanalytics-api-k2yp44rsbq-ew.a.run.app/health",
+        "method": "GET",
+        "concurrency": 50,
+        "requests": 250,
+        "ok": 250,
+        "error_rate": 0.0,
+        "status_codes": {
+          "200": 250
+        },
+        "wall_s": 2.199,
+        "rps": 113.7,
+        "mean_ms": 402.17,
+        "p50_ms": 230.06,
+        "p90_ms": 972.31,
+        "p95_ms": 1243.25,
+        "p99_ms": 1480.76,
+        "max_ms": 1763.33,
+        "bytes_per_response": 43.0,
+        "service": "api (Rust)",
+        "endpoint": "GET /health"
+      },
+      {
+        "url": "https://pokeanalytics-api-k2yp44rsbq-ew.a.run.app/analytics",
+        "method": "GET",
+        "concurrency": 1,
+        "requests": 200,
+        "ok": 200,
+        "error_rate": 0.0,
+        "status_codes": {
+          "200": 200
+        },
+        "wall_s": 7.304,
+        "rps": 27.4,
+        "mean_ms": 36.51,
+        "p50_ms": 34.24,
+        "p90_ms": 42.03,
+        "p95_ms": 46.98,
+        "p99_ms": 78.17,
+        "max_ms": 163.54,
+        "bytes_per_response": 331.0,
+        "service": "api (Rust)",
+        "endpoint": "GET /analytics"
+      },
+      {
+        "url": "https://pokeanalytics-api-k2yp44rsbq-ew.a.run.app/analytics",
+        "method": "GET",
+        "concurrency": 10,
+        "requests": 200,
+        "ok": 200,
+        "error_rate": 0.0,
+        "status_codes": {
+          "200": 200
+        },
+        "wall_s": 0.854,
+        "rps": 234.1,
+        "mean_ms": 41.59,
+        "p50_ms": 35.78,
+        "p90_ms": 51.81,
+        "p95_ms": 89.22,
+        "p99_ms": 106.34,
+        "max_ms": 127.61,
+        "bytes_per_response": 331.0,
+        "service": "api (Rust)",
+        "endpoint": "GET /analytics"
+      },
+      {
+        "url": "https://pokeanalytics-api-k2yp44rsbq-ew.a.run.app/analytics",
+        "method": "GET",
+        "concurrency": 50,
+        "requests": 250,
+        "ok": 250,
+        "error_rate": 0.0,
+        "status_codes": {
+          "200": 250
+        },
+        "wall_s": 2.076,
+        "rps": 120.4,
+        "mean_ms": 381.24,
+        "p50_ms": 256.22,
+        "p90_ms": 833.97,
+        "p95_ms": 1013.22,
+        "p99_ms": 1459.94,
+        "max_ms": 1789.45,
+        "bytes_per_response": 331.0,
+        "service": "api (Rust)",
+        "endpoint": "GET /analytics"
+      },
+      {
+        "url": "https://pokeanalytics-api-k2yp44rsbq-ew.a.run.app/cards?limit=50",
+        "method": "GET",
+        "concurrency": 1,
+        "requests": 200,
+        "ok": 200,
+        "error_rate": 0.0,
+        "status_codes": {
+          "200": 200
+        },
+        "wall_s": 8.618,
+        "rps": 23.2,
+        "mean_ms": 43.09,
+        "p50_ms": 40.96,
+        "p90_ms": 49.86,
+        "p95_ms": 53.61,
+        "p99_ms": 71.63,
+        "max_ms": 137.28,
+        "bytes_per_response": 2784.0,
+        "service": "api (Rust)",
+        "endpoint": "GET /cards?limit=50"
+      },
+      {
+        "url": "https://pokeanalytics-api-k2yp44rsbq-ew.a.run.app/cards?limit=50",
+        "method": "GET",
+        "concurrency": 10,
+        "requests": 200,
+        "ok": 200,
+        "error_rate": 0.0,
+        "status_codes": {
+          "200": 200
+        },
+        "wall_s": 1.042,
+        "rps": 192.0,
+        "mean_ms": 51.08,
+        "p50_ms": 47.78,
+        "p90_ms": 60.07,
+        "p95_ms": 73.54,
+        "p99_ms": 121.41,
+        "max_ms": 126.35,
+        "bytes_per_response": 2784.0,
+        "service": "api (Rust)",
+        "endpoint": "GET /cards?limit=50"
+      },
+      {
+        "url": "https://pokeanalytics-api-k2yp44rsbq-ew.a.run.app/cards?limit=50",
+        "method": "GET",
+        "concurrency": 50,
+        "requests": 250,
+        "ok": 250,
+        "error_rate": 0.0,
+        "status_codes": {
+          "200": 250
+        },
+        "wall_s": 2.027,
+        "rps": 123.3,
+        "mean_ms": 371.61,
+        "p50_ms": 226.83,
+        "p90_ms": 832.81,
+        "p95_ms": 1067.61,
+        "p99_ms": 1571.03,
+        "max_ms": 1672.08,
+        "bytes_per_response": 2784.0,
+        "service": "api (Rust)",
+        "endpoint": "GET /cards?limit=50"
+      },
+      {
+        "url": "https://pokeanalytics-api-k2yp44rsbq-ew.a.run.app/battles?limit=20",
+        "method": "GET",
+        "concurrency": 1,
+        "requests": 200,
+        "ok": 200,
+        "error_rate": 0.0,
+        "status_codes": {
+          "200": 200
+        },
+        "wall_s": 7.946,
+        "rps": 25.2,
+        "mean_ms": 39.72,
+        "p50_ms": 37.88,
+        "p90_ms": 46.19,
+        "p95_ms": 50.06,
+        "p99_ms": 72.52,
+        "max_ms": 94.59,
+        "bytes_per_response": 5249.0,
+        "service": "api (Rust)",
+        "endpoint": "GET /battles?limit=20"
+      },
+      {
+        "url": "https://pokeanalytics-api-k2yp44rsbq-ew.a.run.app/battles?limit=20",
+        "method": "GET",
+        "concurrency": 10,
+        "requests": 200,
+        "ok": 200,
+        "error_rate": 0.0,
+        "status_codes": {
+          "200": 200
+        },
+        "wall_s": 0.896,
+        "rps": 223.3,
+        "mean_ms": 43.95,
+        "p50_ms": 39.96,
+        "p90_ms": 52.74,
+        "p95_ms": 77.04,
+        "p99_ms": 109.92,
+        "max_ms": 113.85,
+        "bytes_per_response": 5249.0,
+        "service": "api (Rust)",
+        "endpoint": "GET /battles?limit=20"
+      },
+      {
+        "url": "https://pokeanalytics-api-k2yp44rsbq-ew.a.run.app/battles?limit=20",
+        "method": "GET",
+        "concurrency": 50,
+        "requests": 250,
+        "ok": 250,
+        "error_rate": 0.0,
+        "status_codes": {
+          "200": 250
+        },
+        "wall_s": 2.248,
+        "rps": 111.2,
+        "mean_ms": 413.35,
+        "p50_ms": 231.37,
+        "p90_ms": 980.13,
+        "p95_ms": 1246.71,
+        "p99_ms": 1927.04,
+        "max_ms": 2069.89,
+        "bytes_per_response": 5249.0,
+        "service": "api (Rust)",
+        "endpoint": "GET /battles?limit=20"
+      },
+      {
+        "url": "https://pokeanalytics-ml-k2yp44rsbq-ew.a.run.app/health",
+        "method": "GET",
+        "concurrency": 1,
+        "requests": 200,
+        "ok": 200,
+        "error_rate": 0.0,
+        "status_codes": {
+          "200": 200
+        },
+        "wall_s": 6.109,
+        "rps": 32.7,
+        "mean_ms": 30.54,
+        "p50_ms": 28.65,
+        "p90_ms": 37.23,
+        "p95_ms": 40.47,
+        "p99_ms": 49.64,
+        "max_ms": 92.93,
+        "bytes_per_response": 40.0,
+        "service": "ml (Python)",
+        "endpoint": "GET /health"
+      },
+      {
+        "url": "https://pokeanalytics-ml-k2yp44rsbq-ew.a.run.app/health",
+        "method": "GET",
+        "concurrency": 10,
+        "requests": 200,
+        "ok": 200,
+        "error_rate": 0.0,
+        "status_codes": {
+          "200": 200
+        },
+        "wall_s": 0.727,
+        "rps": 274.9,
+        "mean_ms": 35.23,
+        "p50_ms": 32.35,
+        "p90_ms": 41.49,
+        "p95_ms": 50.37,
+        "p99_ms": 91.84,
+        "max_ms": 94.85,
+        "bytes_per_response": 40.0,
+        "service": "ml (Python)",
+        "endpoint": "GET /health"
+      },
+      {
+        "url": "https://pokeanalytics-ml-k2yp44rsbq-ew.a.run.app/health",
+        "method": "GET",
+        "concurrency": 50,
+        "requests": 250,
+        "ok": 250,
+        "error_rate": 0.0,
+        "status_codes": {
+          "200": 250
+        },
+        "wall_s": 2.048,
+        "rps": 122.1,
+        "mean_ms": 378.68,
+        "p50_ms": 251.7,
+        "p90_ms": 819.14,
+        "p95_ms": 1057.45,
+        "p99_ms": 1653.03,
+        "max_ms": 1694.83,
+        "bytes_per_response": 40.0,
+        "service": "ml (Python)",
+        "endpoint": "GET /health"
+      },
+      {
+        "url": "https://pokeanalytics-ml-k2yp44rsbq-ew.a.run.app/predict",
+        "method": "POST",
+        "concurrency": 1,
+        "requests": 200,
+        "ok": 200,
+        "error_rate": 0.0,
+        "status_codes": {
+          "200": 200
+        },
+        "wall_s": 9.728,
+        "rps": 20.6,
+        "mean_ms": 48.64,
+        "p50_ms": 47.59,
+        "p90_ms": 54.63,
+        "p95_ms": 57.15,
+        "p99_ms": 68.28,
+        "max_ms": 85.99,
+        "bytes_per_response": 70.0,
+        "service": "ml (Python)",
+        "endpoint": "POST /predict"
+      },
+      {
+        "url": "https://pokeanalytics-ml-k2yp44rsbq-ew.a.run.app/predict",
+        "method": "POST",
+        "concurrency": 10,
+        "requests": 200,
+        "ok": 200,
+        "error_rate": 0.0,
+        "status_codes": {
+          "200": 200
+        },
+        "wall_s": 9.197,
+        "rps": 21.7,
+        "mean_ms": 453.59,
+        "p50_ms": 452.99,
+        "p90_ms": 590.19,
+        "p95_ms": 618.2,
+        "p99_ms": 754.29,
+        "max_ms": 815.36,
+        "bytes_per_response": 70.0,
+        "service": "ml (Python)",
+        "endpoint": "POST /predict"
+      },
+      {
+        "url": "https://pokeanalytics-ml-k2yp44rsbq-ew.a.run.app/predict",
+        "method": "POST",
+        "concurrency": 50,
+        "requests": 250,
+        "ok": 247,
+        "error_rate": 0.012,
+        "status_codes": {
+          "200": 247,
+          "500": 3
+        },
+        "wall_s": 14.901,
+        "rps": 16.8,
+        "mean_ms": 2584.31,
+        "p50_ms": 1024.53,
+        "p90_ms": 9836.85,
+        "p95_ms": 14220.88,
+        "p99_ms": 14697.18,
+        "max_ms": 14786.87,
+        "bytes_per_response": 73.0,
+        "service": "ml (Python)",
+        "endpoint": "POST /predict"
+      },
+      {
+        "url": "https://pokeanalytics-ml-k2yp44rsbq-ew.a.run.app/predict/batch",
+        "method": "POST",
+        "concurrency": 1,
+        "requests": 50,
+        "ok": 50,
+        "error_rate": 0.0,
+        "status_codes": {
+          "200": 50
+        },
+        "wall_s": 3.765,
+        "rps": 13.3,
+        "mean_ms": 75.3,
+        "p50_ms": 73.35,
+        "p90_ms": 84.31,
+        "p95_ms": 92.07,
+        "p99_ms": 102.24,
+        "max_ms": 108.02,
+        "bytes_per_response": 7087.0,
+        "service": "ml (Python)",
+        "endpoint": "POST /predict/batch (100)"
+      },
+      {
+        "url": "https://pokeanalytics-ml-k2yp44rsbq-ew.a.run.app/predict/batch",
+        "method": "POST",
+        "concurrency": 10,
+        "requests": 50,
+        "ok": 50,
+        "error_rate": 0.0,
+        "status_codes": {
+          "200": 50
+        },
+        "wall_s": 3.178,
+        "rps": 15.7,
+        "mean_ms": 587.26,
+        "p50_ms": 679.21,
+        "p90_ms": 929.53,
+        "p95_ms": 990.12,
+        "p99_ms": 1034.81,
+        "max_ms": 1035.91,
+        "bytes_per_response": 7087.0,
+        "service": "ml (Python)",
+        "endpoint": "POST /predict/batch (100)"
+      },
+      {
+        "url": "https://pokeanalytics-ml-k2yp44rsbq-ew.a.run.app/predict/batch",
+        "method": "POST",
+        "concurrency": 50,
+        "requests": 100,
+        "ok": 100,
+        "error_rate": 0.0,
+        "status_codes": {
+          "200": 100
+        },
+        "wall_s": 4.53,
+        "rps": 22.1,
+        "mean_ms": 1919.74,
+        "p50_ms": 595.01,
+        "p90_ms": 4273.31,
+        "p95_ms": 4345.05,
+        "p99_ms": 4429.84,
+        "max_ms": 4430.05,
         "bytes_per_response": 7087.0,
         "service": "ml (Python)",
         "endpoint": "POST /predict/batch (100)"

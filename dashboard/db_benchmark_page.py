@@ -48,7 +48,7 @@ def fmt_cost(c: dict) -> str:
     if not c:
         return "—"
     if "reads" in c:
-        return f"{c['reads']:,} lectures".replace(",", " ")
+        return f"{c['reads']:,} lecture{'s' if c['reads'] > 1 else ''}".replace(",", " ")
     if "bytes_billed" in c:
         return f"{c['bytes_billed'] / 1e6:.0f} Mo facturés"
     return c.get("note", "—")
@@ -162,7 +162,7 @@ def render():
                 "($match, $group, $sort) exécuté côté serveur. Bon compromis transactionnel + analytique, "
                 "mais c'est un cluster à dimensionner (le M0 gratuit est partagé).")
     v3.markdown("**BigQuery**  \nSQL complet, chargement massif rapide, scans et agrégations qui passent à l'échelle "
-                "du To. Chaque requête est un job (~1 s de surcoût) facturé au volume scanné (10 Mo minimum) : "
+                "du To. Chaque requête est un job (~0,3 s de surcoût fixe mesuré) facturé au volume scanné (10 Mo minimum) : "
                 "inadapté à la lecture unitaire derrière une API.")
 
     # ---- live race ----------------------------------------------------------
