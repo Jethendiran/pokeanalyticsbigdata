@@ -1,9 +1,7 @@
-﻿use firestore::{paths, FirestoreCollectionId};
+use ::firestore::{paths, FirestoreCollectionId};
 use serde::{Deserialize, Serialize};
 use std::fs;
-
-#[path = "../firestore_connection.rs"]
-mod firestore_connection;
+use rust_backend::firestore;
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
 struct AnalyticsSummary {
@@ -41,7 +39,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
     let content = fs::read_to_string(json_path)?;
     let analytics: AnalyticsSummary = serde_json::from_str(&content)?;
 
-    let db = firestore_connection::connect_firestore().await?;
+    let db = firestore::connect_firestore().await?;
 
     println!("Uploading analytics to Firestore...");
 

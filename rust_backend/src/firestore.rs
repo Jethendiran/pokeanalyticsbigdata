@@ -7,7 +7,6 @@ pub async fn create_firestore_client()
     Ok(FirestoreDb::new(PROJECT_ID).await?)
 }
 
-#[allow(dead_code)]
 pub async fn connect_firestore() -> Result<FirestoreDb, Box<dyn std::error::Error + Send + Sync>> {
     let db = create_firestore_client().await?;
 

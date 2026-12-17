@@ -1,3 +1,5 @@
+use crate::firestore as firestore_client;
+use ::firestore::{FirestoreDb, FirestoreDocument, FirestoreJsonEncoding, FirestoreJsonOptions};
 use axum::{
     Json, Router,
     extract::{Path, Query, State, rejection::QueryRejection},
@@ -5,15 +7,10 @@ use axum::{
     response::{IntoResponse, Response},
     routing::get,
 };
-use firestore::{FirestoreDb, FirestoreDocument, FirestoreJsonEncoding, FirestoreJsonOptions};
 use serde::Deserialize;
 use serde_json::{Value, json};
-use std::net::SocketAddr;
 use std::sync::Arc;
 use tokio::sync::OnceCell;
-
-#[path = "../firestore_connection.rs"]
-mod firestore_connection;
 
 const PROJECT_NAME: &str = "PokéAnalytics";
 const VERSION: &str = "1.0.0";
@@ -26,7 +23,7 @@ struct AppState {
 impl AppState {
     async fn firestore(&self) -> Result<&FirestoreDb, ApiError> {
         self.db
-            .get_or_try_init(firestore_connection::create_firestore_client)
+            .get_or_try_init(firestore_client::create_firestore_client)
             .await
             .map_err(|error| ApiError::new(StatusCode::SERVICE_UNAVAILABLE, error.to_string()))
     }
@@ -61,19 +58,8 @@ struct LimitParam {
     limit: Option<u32>,
 }
 
-#[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
-    let app = app_router(AppState::default());
-
-    let port = std::env::var("PORT")
-        .unwrap_or_else(|_| "8000".to_owned())
-        .parse::<u16>()?;
-    let address = SocketAddr::from(([0, 0, 0, 0], port));
-    let listener = tokio::net::TcpListener::bind(address).await?;
-
-    println!("PokéAnalytics API listening on http://{address}");
-    axum::serve(listener, app).await?;
-    Ok(())
+pub fn router() -> Router {
+    app_router(AppState::default())
 }
 
 fn app_router(state: AppState) -> Router {

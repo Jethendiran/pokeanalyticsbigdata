@@ -1,10 +1,8 @@
-﻿use firestore::{paths, FirestoreCollectionId};
+use ::firestore::{paths, FirestoreCollectionId};
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::io::Write;
-
-#[path = "../firestore_connection.rs"]
-mod firestore_connection;
+use rust_backend::firestore;
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
 struct CardReference {
@@ -39,7 +37,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 
     println!("Total cards found: {}", cards.len());
 
-    let db = firestore_connection::connect_firestore().await?;
+    let db = firestore::connect_firestore().await?;
 
     let mut uploaded = 0usize;
     let mut failed = 0usize;

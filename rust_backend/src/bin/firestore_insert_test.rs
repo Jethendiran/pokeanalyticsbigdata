@@ -1,8 +1,6 @@
-﻿use firestore::{FirestoreCollectionId, FirestoreDocumentId};
+use ::firestore::{FirestoreCollectionId, FirestoreDocumentId};
 use serde::{Deserialize, Serialize};
-
-#[path = "../firestore_connection.rs"]
-mod firestore_connection;
+use rust_backend::firestore;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 struct BattleTest {
@@ -18,7 +16,7 @@ struct BattleTest {
 async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
     println!("Connecting to Firestore...");
 
-    let db = firestore_connection::connect_firestore().await?;
+    let db = firestore::connect_firestore().await?;
 
     const COLLECTION: FirestoreCollectionId =
         FirestoreCollectionId::from_static("battles");

@@ -8,7 +8,7 @@ data/processed/*
 data/analytics/* 
 .ipynb_checkpoints/ 
 
-rust_processor/target/
+rust_backend/target/
 
 # Firebase private credentials
 serviceAccountKey.json
@@ -26,6 +26,6 @@ dashboard/theme_*_backup.py
 grookey_test.png
 
 # Exclude local test backup scripts
-rust_processor/src/bin/*test_backup.rs
+rust_backend/src/bin/*test_backup.rs
 
 dashboard/*.bak
